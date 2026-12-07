@@ -56,7 +56,7 @@
                                     <a href="{{ route('admin.kelas.edit', $k) }}" class="btn btn-sekunder btn-sm" data-testid="edit-kelas-button-{{ $k->id }}">
                                         <x-ikon nama="edit" /> Edit
                                     </a>
-                                    <form method="POST" action="{{ route('admin.kelas.destroy', $k) }}" data-confirm="Hapus kelas \"{{ $k->nama_kelas }}\"? Seluruh menu, jadwal, dan pembayarannya ikut terhapus." data-testid="form-hapus-kelas-{{ $k->id }}">
+                                    <form method="POST" action="{{ route('admin.kelas.destroy', $k) }}" data-confirm="Hapus kelas {{ $k->nama_kelas }}? Seluruh menu, jadwal, dan pembayarannya ikut terhapus." data-testid="form-hapus-kelas-{{ $k->id }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-bahaya btn-sm" data-testid="hapus-kelas-button-{{ $k->id }}">

@@ -63,7 +63,7 @@
                             <td>
                                 <div class="aksi">
                                     @if ($p->status === App\Models\Pembayaran::STATUS_MENUNGGU)
-                                        <form method="POST" action="{{ route('admin.pembayaran.konfirmasi', $p) }}" data-testid="form-konfirmasi-{{ $p->id }}">
+                                        <form method="POST" action="{{ route('admin.pembayaran.konfirmasi', $p) }}" data-confirm="Konfirmasi pembayaran {{ $p->learner->nama }} sebesar {{ $p->jumlahRp() }}? Pembayaran akan ditandai berhasil dan learner dapat masuk kelas." data-testid="form-konfirmasi-{{ $p->id }}">
                                             @csrf
                                             <button type="submit" class="btn btn-berhasil btn-sm" data-testid="konfirmasi-button-{{ $p->id }}">
                                                 <x-ikon nama="centang" /> Konfirmasi

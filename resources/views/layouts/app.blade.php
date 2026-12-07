@@ -70,7 +70,7 @@
                     <span class="email">{{ $user->email }}</span>
                 </span>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" data-confirm="Anda akan keluar dari akun MASAK. Lanjutkan?">
                 @csrf
                 <button type="submit" class="keluar" data-testid="logout-button">
                     <x-ikon nama="keluar" />
@@ -104,7 +104,7 @@
             <div class="kanan">
                 <span class="chip-tanggal"><x-ikon nama="kalender" /> {{ $hariIni }}</span>
                 <span class="avatar" title="{{ $namaTampilan }}"><x-ikon nama="profil" /></span>
-                <form class="keluar-mobile" method="POST" action="{{ route('logout') }}">
+                <form class="keluar-mobile" method="POST" action="{{ route('logout') }}" data-confirm="Anda akan keluar dari akun MASAK. Lanjutkan?">
                     @csrf
                     <button type="submit" class="btn btn-sekunder" aria-label="Keluar" title="Keluar" data-testid="mobile-logout-button">
                         <x-ikon nama="keluar" />
@@ -131,6 +131,19 @@
         </main>
     </div>
 </div>
+
+<dialog class="modal modal-konfirmasi" id="dialog-konfirmasi" aria-labelledby="judul-konfirmasi" aria-describedby="pesan-konfirmasi">
+    <div class="modal-kepala">
+        <h3 id="judul-konfirmasi">Konfirmasi tindakan</h3>
+    </div>
+    <div class="modal-isi">
+        <p id="pesan-konfirmasi"></p>
+        <div class="konfirmasi-aksi">
+            <button type="button" class="btn btn-sekunder" data-konfirmasi-batal data-testid="konfirmasi-batal-button">Batal</button>
+            <button type="button" class="btn btn-utama" data-konfirmasi-lanjut data-testid="konfirmasi-lanjut-button">Ya, lanjutkan</button>
+        </div>
+    </div>
+</dialog>
 
 <script src="{{ asset('js/app.js') }}"></script>
 </body>

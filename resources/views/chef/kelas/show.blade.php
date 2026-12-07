@@ -12,7 +12,7 @@
         </a>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             @if ($kelas->status === App\Models\Kelas::STATUS_DRAFT)
-                <form method="POST" action="{{ route('chef.kelas.set-status', $kelas) }}" data-testid="chef-form-publikasikan">
+                <form method="POST" action="{{ route('chef.kelas.set-status', $kelas) }}" data-confirm="Publikasikan kelas {{ $kelas->nama_kelas }}? Kelas akan tersedia untuk learner." data-testid="chef-form-publikasikan">
                     @csrf
                     <input type="hidden" name="status" value="{{ App\Models\Kelas::STATUS_TERSEDIA }}">
                     <button type="submit" class="btn btn-berhasil" data-testid="chef-publikasikan-button">
@@ -20,7 +20,7 @@
                     </button>
                 </form>
             @elseif ($kelas->status === App\Models\Kelas::STATUS_TERSEDIA)
-                <form method="POST" action="{{ route('chef.kelas.set-status', $kelas) }}" data-testid="chef-form-selesaikan">
+                <form method="POST" action="{{ route('chef.kelas.set-status', $kelas) }}" data-confirm="Tandai kelas {{ $kelas->nama_kelas }} sebagai selesai? Learner dapat memberikan rating setelah kelas selesai." data-testid="chef-form-selesaikan">
                     @csrf
                     <input type="hidden" name="status" value="{{ App\Models\Kelas::STATUS_SELESAI }}">
                     <button type="submit" class="btn btn-sekunder" data-testid="chef-tandai-selesai-button">
@@ -28,7 +28,7 @@
                     </button>
                 </form>
             @else
-                <form method="POST" action="{{ route('chef.kelas.set-status', $kelas) }}" data-testid="chef-form-buka-kembali">
+                <form method="POST" action="{{ route('chef.kelas.set-status', $kelas) }}" data-confirm="Buka kembali kelas {{ $kelas->nama_kelas }}? Kelas akan tersedia kembali untuk learner." data-testid="chef-form-buka-kembali">
                     @csrf
                     <input type="hidden" name="status" value="{{ App\Models\Kelas::STATUS_TERSEDIA }}">
                     <button type="submit" class="btn btn-aksen" data-testid="chef-buka-kembali-button">
