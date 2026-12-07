@@ -43,7 +43,7 @@
                 @endif
             </div>
 
-            <form id="form-login" method="POST" action="{{ route('login.attempt') }}" class="form-grid" style="margin-top: 28px;" data-testid="login-form">
+            <form id="form-login" method="POST" action="{{ route('login.attempt') }}" class="form-grid" style="margin-top: 28px;" data-confirm-skip data-testid="login-form">
                 @csrf
 
                 <div class="field">

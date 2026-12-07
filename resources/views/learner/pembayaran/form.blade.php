@@ -16,7 +16,7 @@
                 <span class="badge badge-menunggu" data-testid="badge-status-menunggu">Menunggu Verifikasi</span>
             </div>
             <form method="POST" action="{{ route('kelas.daftar.simpan', $kelas) }}" enctype="multipart/form-data"
-                  class="kartu-isi form-grid" data-testid="form-pembayaran">
+                  class="kartu-isi form-grid" data-confirm="Kirim bukti pembayaran untuk kelas {{ $kelas->nama_kelas }} sebesar {{ $kelas->hargaRp() }}? Pastikan metode dan bukti transfer sudah benar." data-testid="form-pembayaran">
                 @csrf
 
                 <div class="field">

@@ -11,13 +11,118 @@
         }, 4500);
     });
 
-    // Konfirmasi sebelum aksi destruktif
-    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-        form.addEventListener("submit", function (e) {
-            if (!window.confirm(form.getAttribute("data-confirm")))
-                e.preventDefault();
+    // Konfirmasi sebelum formulir yang mengubah data dikirim.
+    var confirmationDialog = document.getElementById("dialog-konfirmasi");
+    var confirmationMessage = document.getElementById("pesan-konfirmasi");
+    var confirmationCancel = document.querySelector("[data-konfirmasi-batal]");
+    var confirmationContinue = document.querySelector("[data-konfirmasi-lanjut]");
+    var pendingForm = null;
+    var pendingSubmitter = null;
+
+    function actionLabel(submitter) {
+        return submitter
+            ? (submitter.textContent || submitter.value || "")
+                  .replace(/\s+/g, " ")
+                  .trim()
+            : "";
+    }
+
+    function hasUncroppedImage(form) {
+        if (!form.matches("[data-image-crop-form]") || form.dataset.cropReady)
+            return false;
+        return Array.prototype.some.call(
+            form.querySelectorAll("[data-image-crop]"),
+            function (input) {
+                return input.files && input.files.length > 0;
+            },
+        );
+    }
+
+    document.addEventListener(
+        "submit",
+        function (event) {
+            var form = event.target;
+            if (
+                !form ||
+                form.tagName !== "FORM" ||
+                form.hasAttribute("data-confirm-skip") ||
+                form.method.toUpperCase() === "GET"
+            )
+                return;
+
+            if (form.dataset.confirmationApproved === "true") {
+                if (!hasUncroppedImage(form))
+                    delete form.dataset.confirmationApproved;
+                return;
+            }
+
+            var submitter = event.submitter || null;
+            var label = actionLabel(submitter);
+            var message =
+                form.getAttribute("data-confirm") ||
+                (label
+                    ? 'Anda akan melakukan tindakan “' +
+                      label +
+                      '”. Pastikan informasi sudah benar sebelum melanjutkan.'
+                    : "Anda akan mengirim formulir ini. Pastikan informasi sudah benar sebelum melanjutkan.");
+
+            if (
+                !confirmationDialog ||
+                typeof confirmationDialog.showModal !== "function"
+            ) {
+                if (!window.confirm(message)) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            pendingForm = form;
+            pendingSubmitter = submitter;
+            confirmationMessage.textContent = message;
+            if (!confirmationDialog.open) confirmationDialog.showModal();
+        },
+        true,
+    );
+
+    if (confirmationCancel) {
+        confirmationCancel.addEventListener("click", function () {
+            pendingForm = null;
+            pendingSubmitter = null;
+            confirmationDialog.close();
         });
-    });
+    }
+    if (confirmationContinue) {
+        confirmationContinue.addEventListener("click", function () {
+            var form = pendingForm;
+            var submitter = pendingSubmitter;
+            pendingForm = null;
+            pendingSubmitter = null;
+            confirmationDialog.close();
+            if (!form) return;
+
+            form.dataset.confirmationApproved = "true";
+            if (submitter && submitter.form === form)
+                form.requestSubmit(submitter);
+            else
+                form.requestSubmit();
+        });
+    }
+    if (confirmationDialog) {
+        confirmationDialog.addEventListener("click", function (event) {
+            if (event.target === confirmationDialog) {
+                pendingForm = null;
+                pendingSubmitter = null;
+                confirmationDialog.close();
+            }
+        });
+        confirmationDialog.addEventListener("cancel", function () {
+            pendingForm = null;
+            pendingSubmitter = null;
+        });
+    }
 
     // Modal bukti transfer (native <dialog>)
     document.querySelectorAll("[data-modal-open]").forEach(function (btn) {
