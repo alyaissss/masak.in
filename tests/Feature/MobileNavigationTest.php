@@ -15,6 +15,9 @@ class MobileNavigationTest extends TestCase
         $html = view('layouts.app')->render();
 
         $this->assertStringContainsString('aria-label="Navigasi utama"', $html);
+        $this->assertStringContainsString('class="scroll-progress"', $html);
+        $this->assertStringContainsString('data-scroll-top', $html);
+        $this->assertStringContainsString('id="dialog-validasi"', $html);
         foreach ($items as $item) {
             $this->assertStringContainsString('data-testid="mobile-nav-'.$item.'"', $html);
         }

@@ -32,7 +32,11 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('chef.diskusi.balas', $p->kelas_id) }}" class="form-grid" style="margin-top: 14px;" data-testid="chef-form-balas-{{ $p->id }}">
+                <form method="POST" action="{{ route('chef.diskusi.balas', $p->kelas_id) }}" class="form-grid" style="margin-top: 14px;"
+                      data-confirm-skip
+                      data-validation-title="Pesan masih kosong"
+                      data-validation-message="Pesan balasan tidak boleh kosong. Tulis balasan sebelum mengirim."
+                      data-testid="chef-form-balas-{{ $p->id }}">
                     @csrf
                     <input type="hidden" name="parent_id" value="{{ $p->id }}">
                     @if (!empty($kembaliKeKelas))

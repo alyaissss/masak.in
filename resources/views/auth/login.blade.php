@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Masuk · MASAK</title>
     <link rel="icon" href="{{ asset('img/logo.jpeg') }}" type="image/jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,8 +55,15 @@
 
                 <div class="field">
                     <label for="password" class="wajib">Kata Sandi</label>
-                    <input id="password" name="password" type="password" class="input" required
-                           placeholder="••••••••" data-testid="login-password-input">
+                    <div class="password-input-wrap">
+                        <input id="password" name="password" type="password" class="input" required
+                               placeholder="••••••••" data-testid="login-password-input">
+                        <button type="button" class="password-toggle" data-password-toggle
+                                aria-label="Tampilkan kata sandi" aria-pressed="false" aria-controls="password">
+                            <x-ikon nama="tatapan" class="password-eye-open" />
+                            <x-ikon nama="tatapan-tutup" class="password-eye-tutup" />
+                        </button>
+                    </div>
                 </div>
 
                 <label class="cek">
@@ -71,6 +78,8 @@
         </div>
     </section>
 </main>
+
+<x-dialog-validasi />
 
 <script src="{{ asset('js/app.js') }}"></script>
 </body>

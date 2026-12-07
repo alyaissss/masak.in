@@ -28,7 +28,10 @@ class ForumDiskusiTest extends TestCase
             ->get(route('chef.kelas.show', ['kelas' => $kelas, 'tab' => 'diskusi']))
             ->assertOk()
             ->assertSeeInOrder(['Pertanyaan lama', 'Pertanyaan baru'])
-            ->assertSee('<button type="button" class="aktif" data-tab="diskusi"', false);
+            ->assertSee('<button type="button" class="aktif" data-tab="diskusi"', false)
+            ->assertSee('data-confirm-skip', false)
+            ->assertSee('data-validation-title="Pesan masih kosong"', false)
+            ->assertSee('data-validation-message="Pesan balasan tidak boleh kosong.', false);
 
         $this->actingAs($chef)
             ->post(route('chef.diskusi.balas', $kelas), [
@@ -59,7 +62,10 @@ class ForumDiskusiTest extends TestCase
             ->get(route('kelas.page', ['kelas' => $kelas, 'tab' => 'diskusi']))
             ->assertOk()
             ->assertSee('Pertanyaan dari learner')
-            ->assertSee('<button type="button" class="aktif" data-tab="diskusi"', false);
+            ->assertSee('<button type="button" class="aktif" data-tab="diskusi"', false)
+            ->assertSee('data-confirm-skip', false)
+            ->assertSee('data-validation-title="Pesan masih kosong"', false)
+            ->assertSee('data-validation-message="Pesan diskusi tidak boleh kosong.', false);
     }
 
     private function buatPengguna(string $nama, string $email, string $role): User
