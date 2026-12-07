@@ -135,7 +135,11 @@
 
                 <div class="kartu" style="position: sticky; top: 84px;">
                     <div class="kartu-kepala"><h3>Tanya Chef</h3></div>
-                    <form method="POST" action="{{ route('kelas.tanya', $kelas) }}" class="kartu-isi form-grid" data-testid="form-tanya-chef">
+                    <form method="POST" action="{{ route('kelas.tanya', $kelas) }}" class="kartu-isi form-grid"
+                          data-confirm-skip
+                          data-validation-title="Pesan masih kosong"
+                          data-validation-message="Pesan diskusi tidak boleh kosong. Tulis pertanyaan sebelum mengirim."
+                          data-testid="form-tanya-chef">
                         @csrf
                         <div class="field">
                             <textarea name="pesan" class="textarea" required placeholder="Tulis pertanyaan Anda tentang menu, bahan, atau jadwal…" data-testid="pertanyaan-textarea"></textarea>

@@ -1,5 +1,6 @@
 (function () {
     "use strict";
+    var batasUkuranFile = 2 * 1024 * 1024;
 
     // Toast flash otomatis menghilang
     document.querySelectorAll("[data-autohide]").forEach(function (el) {
@@ -10,6 +11,62 @@
             }, 400);
         }, 4500);
     });
+
+    document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+        var input = document.getElementById(button.getAttribute("aria-controls"));
+        if (!input) return;
+
+        button.addEventListener("click", function () {
+            var tampil = input.type === "password";
+            input.type = tampil ? "text" : "password";
+            button.setAttribute("aria-pressed", String(tampil));
+            button.setAttribute(
+                "aria-label",
+                tampil ? "Sembunyikan kata sandi" : "Tampilkan kata sandi",
+            );
+            button.dataset.visible = String(tampil);
+            input.focus();
+        });
+    });
+
+    var scrollProgress = document.querySelector(".scroll-progress span");
+    var scrollTopButton = document.querySelector("[data-scroll-top]");
+    if (scrollProgress && scrollTopButton) {
+        var scrollUpdatePending = false;
+
+        function updateScrollControls() {
+            var scrollableHeight =
+                document.documentElement.scrollHeight - window.innerHeight;
+            var progress =
+                scrollableHeight > 0
+                    ? Math.min(window.scrollY / scrollableHeight, 1)
+                    : 0;
+            scrollProgress.style.transform = "scaleX(" + progress + ")";
+            scrollTopButton.hidden = window.scrollY < 320;
+            scrollUpdatePending = false;
+        }
+
+        function scheduleScrollUpdate() {
+            if (scrollUpdatePending) return;
+            scrollUpdatePending = true;
+            window.requestAnimationFrame(updateScrollControls);
+        }
+
+        window.addEventListener("scroll", scheduleScrollUpdate, {
+            passive: true,
+        });
+        window.addEventListener("resize", scheduleScrollUpdate);
+        scrollTopButton.addEventListener("click", function () {
+            window.scrollTo({
+                top: 0,
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "auto"
+                    : "smooth",
+            });
+        });
+        scheduleScrollUpdate();
+    }
 
     // Konfirmasi sebelum formulir yang mengubah data dikirim.
     var confirmationDialog = document.getElementById("dialog-konfirmasi");
@@ -36,6 +93,156 @@
                 return input.files && input.files.length > 0;
             },
         );
+    }
+
+    var validationDialog = document.getElementById("dialog-validasi");
+    var validationTitle = document.getElementById("judul-validasi");
+    var validationMessage = document.getElementById("pesan-validasi");
+    var validationClose = document.querySelector("[data-validasi-tutup]");
+
+    function showValidationMessage(field) {
+        var label =
+            field.labels && field.labels.length
+                ? field.labels[0].textContent
+                      .replace(/\s+/g, " ")
+                      .trim()
+                      .replace(/\s*\*$/, "")
+                : "Kolom ini";
+        var formMessage =
+            field.form && field.form.getAttribute("data-validation-message");
+        var formTitle =
+            field.form && field.form.getAttribute("data-validation-title");
+        var message =
+            formMessage ||
+            (field.validity.valueMissing
+                ? label + " wajib diisi. Lengkapi data sebelum menyimpan."
+                : "Periksa kembali " + label + " sebelum menyimpan.");
+        if (validationTitle) {
+            validationTitle.textContent = formTitle || "Data belum lengkap";
+        }
+        if (validationMessage) validationMessage.textContent = message;
+
+        if (
+            validationDialog &&
+            typeof validationDialog.showModal === "function"
+        ) {
+            if (!validationDialog.open) validationDialog.showModal();
+            return;
+        }
+
+        window.alert(message);
+    }
+
+    function showFileSizeMessage(input, file) {
+        input.value = "";
+        var message =
+            'File "' +
+            file.name +
+            '" melebihi batas maksimal 2 MB. Silakan pilih file yang lebih kecil.';
+
+        if (validationTitle) {
+            validationTitle.textContent = "Ukuran file melebihi 2 MB";
+        }
+        if (validationMessage) validationMessage.textContent = message;
+
+        if (
+            validationDialog &&
+            typeof validationDialog.showModal === "function"
+        ) {
+            if (!validationDialog.open) validationDialog.showModal();
+            return;
+        }
+
+        window.alert(message);
+    }
+
+    document.querySelectorAll('input[type="file"]').forEach(function (input) {
+        input.addEventListener("change", function () {
+            var file =
+                input.files &&
+                Array.prototype.find.call(input.files, function (selectedFile) {
+                    return selectedFile.size > batasUkuranFile;
+                });
+            if (file) showFileSizeMessage(input, file);
+        });
+    });
+
+    document.addEventListener(
+        "click",
+        function (event) {
+            var target = event.target;
+            if (!target || typeof target.closest !== "function") return;
+
+            var submitter = target.closest(
+                'button[type="submit"], input[type="submit"], button:not([type])',
+            );
+            if (!submitter || submitter.disabled || !submitter.form) return;
+
+            var form = submitter.form;
+            if (form.method.toUpperCase() === "GET") return;
+
+            var oversizedInput = Array.prototype.find.call(
+                form.elements,
+                function (field) {
+                    return (
+                        field.type === "file" &&
+                        field.files &&
+                        Array.prototype.some.call(field.files, function (file) {
+                            return file.size > batasUkuranFile;
+                        })
+                    );
+                },
+            );
+            if (oversizedInput) {
+                var oversizedFile = Array.prototype.find.call(
+                    oversizedInput.files,
+                    function (file) {
+                        return file.size > batasUkuranFile;
+                    },
+                );
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                showFileSizeMessage(oversizedInput, oversizedFile);
+                return;
+            }
+
+            var invalidField = Array.prototype.find.call(
+                form.elements,
+                function (field) {
+                    return field.willValidate && !field.validity.valid;
+                },
+            );
+            if (!invalidField) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            invalidField.focus();
+            showValidationMessage(invalidField);
+        },
+        true,
+    );
+
+    document.addEventListener(
+        "invalid",
+        function (event) {
+            var field = event.target;
+            if (!field.form) return;
+
+            event.preventDefault();
+            showValidationMessage(field);
+        },
+        true,
+    );
+
+    if (validationClose) {
+        validationClose.addEventListener("click", function () {
+            validationDialog.close();
+        });
+    }
+    if (validationDialog) {
+        validationDialog.addEventListener("click", function (event) {
+            if (event.target === validationDialog) validationDialog.close();
+        });
     }
 
     document.addEventListener(

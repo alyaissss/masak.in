@@ -64,7 +64,7 @@
                 </div>
                 <x-image-crop-input id="admin-kelas-foto" label="Foto Sampul Kelas (opsional)" :current="$kelas->foto_url" testid="kelas-foto-input" />
             </div>
-            <p class="bantuan">Foto sampul disimpan untuk kelas ini dan otomatis digunakan di katalog serta detail kelas—tidak perlu diunggah ulang.</p>
+            <p class="bantuan">Foto sampul disimpan untuk kelas ini dan otomatis digunakan di katalog serta detail kelas.</p>
             @unless ($kelas->exists)
                 <p class="bantuan">Tanggal, jam, dan link Zoom diatur chef pengampu untuk setiap menu pada jadwal kelas.</p>
             @endunless

@@ -27,6 +27,8 @@
         'kunci' => '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
         'panah' => '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
         'tatapan' => '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/>',
+        'tatapan-tutup' => '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><path d="m3 3 18 18"/>',
+        'atas' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
         'tanda-seru' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
         'lampiran' => '<path d="M20 11.5 12.5 19a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/>',
     ];
