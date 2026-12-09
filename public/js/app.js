@@ -1,6 +1,42 @@
 (function () {
     "use strict";
     var batasUkuranFile = 2 * 1024 * 1024;
+    var networkStatus = document.querySelector("[data-network-status]");
+    var networkStatusTimeout = null;
+    var wasOffline = !navigator.onLine;
+
+    function showNetworkStatus(message, state, autoHide) {
+        if (!networkStatus) return;
+
+        window.clearTimeout(networkStatusTimeout);
+        networkStatus.textContent = message;
+        networkStatus.dataset.state = state;
+        networkStatus.hidden = false;
+        if (autoHide) {
+            networkStatusTimeout = window.setTimeout(function () {
+                networkStatus.hidden = true;
+            }, 5000);
+        }
+    }
+
+    window.addEventListener("offline", function () {
+        wasOffline = true;
+        showNetworkStatus(
+            "Koneksi terputus. Periksa jaringan internet Anda.",
+            "offline",
+        );
+    });
+    window.addEventListener("online", function () {
+        if (!wasOffline) return;
+        wasOffline = false;
+        showNetworkStatus("Koneksi kembali tersedia.", "recovered", true);
+    });
+    if (wasOffline) {
+        showNetworkStatus(
+            "Koneksi terputus. Periksa jaringan internet Anda.",
+            "offline",
+        );
+    }
 
     // Toast flash otomatis menghilang
     document.querySelectorAll("[data-autohide]").forEach(function (el) {
@@ -252,10 +288,21 @@
             if (
                 !form ||
                 form.tagName !== "FORM" ||
-                form.hasAttribute("data-confirm-skip") ||
                 form.method.toUpperCase() === "GET"
             )
                 return;
+
+            if (!navigator.onLine) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                showNetworkStatus(
+                    "Koneksi terputus. Formulir belum dikirim; data dan bukti tetap ada di halaman ini.",
+                    "offline",
+                );
+                return;
+            }
+
+            if (form.hasAttribute("data-confirm-skip")) return;
 
             if (form.dataset.confirmationApproved === "true") {
                 if (!hasUncroppedImage(form))
@@ -331,6 +378,89 @@
         });
     }
 
+    document.querySelectorAll("[data-network-submit]").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (form.dataset.networkSubmitting === "true") return;
+
+            var submitButtons = Array.prototype.slice.call(
+                form.querySelectorAll('button[type="submit"], input[type="submit"]'),
+            );
+            var previousDisabledStates = submitButtons.map(function (button) {
+                var wasDisabled = button.disabled;
+                button.disabled = true;
+                return wasDisabled;
+            });
+            form.dataset.networkSubmitting = "true";
+            showNetworkStatus(
+                "Mengirim bukti pembayaran. Jangan tutup halaman ini.",
+                "sending",
+            );
+
+            fetch(form.action, {
+                method: form.method.toUpperCase(),
+                body: new FormData(form),
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+            })
+                .then(function (response) {
+                    if (response.redirected) {
+                        window.location.assign(response.url);
+                        return;
+                    }
+                    if (!response.ok) {
+                        return response
+                            .json()
+                            .then(function (result) {
+                                var validationErrors = result.errors
+                                    ? Object.keys(result.errors).map(function (key) {
+                                          return result.errors[key][0];
+                                      })
+                                    : [];
+                                showNetworkStatus(
+                                    validationErrors.length
+                                        ? validationErrors[0]
+                                        : "Server belum mengonfirmasi pengiriman. Bukti masih ada di formulir; periksa status pembayaran sebelum mencoba lagi.",
+                                    "error",
+                                );
+                            })
+                            .catch(function () {
+                                showNetworkStatus(
+                                    "Server belum mengonfirmasi pengiriman. Bukti masih ada di formulir; periksa status pembayaran sebelum mencoba lagi.",
+                                    "error",
+                                );
+                            });
+                    }
+
+                    return response.json().then(function (result) {
+                        if (result.redirect) {
+                            showNetworkStatus(result.message, result.state, true);
+                            window.setTimeout(function () {
+                                window.location.assign(result.redirect);
+                            }, 1200);
+                            return;
+                        }
+                        showNetworkStatus(
+                            "Server belum mengonfirmasi pengiriman. Bukti masih ada di formulir; periksa status pembayaran sebelum mencoba lagi.",
+                            "error",
+                        );
+                    });
+                })
+                .catch(function () {
+                    showNetworkStatus(
+                        "Pengiriman terganggu karena koneksi terputus. Bukti masih ada di formulir; pulihkan koneksi lalu coba lagi.",
+                        "error",
+                    );
+                })
+                .finally(function () {
+                    delete form.dataset.networkSubmitting;
+                    submitButtons.forEach(function (button, index) {
+                        button.disabled = previousDisabledStates[index];
+                    });
+                });
+        });
+    });
+
     // Modal bukti transfer (native <dialog>)
     document.querySelectorAll("[data-modal-open]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -349,6 +479,46 @@
                 if (dialog) dialog.close();
             });
         });
+
+    document.querySelectorAll("[data-payment-proof-input]").forEach(function (input) {
+        var preview = input
+            .closest(".field")
+            .querySelector("[data-payment-proof-preview]");
+        var image = preview.querySelector("[data-payment-proof-image]");
+        var name = preview.querySelector("[data-payment-proof-name]");
+        var objectUrl = null;
+
+        input.addEventListener("change", function () {
+            var file = input.files && input.files[0];
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+                objectUrl = null;
+            }
+            if (!file) {
+                preview.hidden = true;
+                image.hidden = true;
+                image.removeAttribute("src");
+                name.textContent = "";
+                return;
+            }
+
+            preview.hidden = false;
+            name.textContent = "Bukti dipilih: " + file.name;
+            image.hidden =
+                !file.type.startsWith("image/") &&
+                !/\.(jpe?g|png)$/i.test(file.name);
+            image.removeAttribute("src");
+            if (image.hidden) return;
+
+            image.onerror = function () {
+                image.hidden = true;
+                name.textContent =
+                    "Pratinjau foto tidak dapat ditampilkan. Pastikan berkas berupa JPG atau PNG.";
+            };
+            objectUrl = URL.createObjectURL(file);
+            image.src = objectUrl;
+        });
+    });
 
     document.querySelectorAll("[data-print-nota]").forEach(function (btn) {
         btn.addEventListener("click", function () {

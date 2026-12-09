@@ -308,6 +308,10 @@ code { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 0.85em
 .file-drop svg { width: 26px; height: 26px; color: var(--warna-utama); }
 .file-drop .utama { font-weight: 600; font-size: 0.9rem; }
 .file-drop .redup { font-size: 0.78rem; }
+.payment-proof-preview { display: grid; justify-items: center; gap: 8px; color: var(--warna-teks-redup); font-size: 0.82rem; }
+.payment-proof-preview[hidden] { display: none; }
+.payment-proof-preview img { display: block; width: auto; max-width: 100%; max-height: 240px; object-fit: contain; border: 1px solid var(--warna-garis); border-radius: var(--radius-sm); background: var(--warna-bg); }
+.payment-proof-preview [data-payment-proof-name] { justify-self: start; }
 
 .cek { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
 .cek input { width: 17px; height: 17px; accent-color: var(--warna-utama); }
@@ -440,6 +444,18 @@ details.edit-inline .form-grid { margin-top: 12px; }
 .toast-galat { background: var(--bahaya-bg); color: var(--bahaya); border-color: var(--bahaya-garis); }
 .toast-hilang { opacity: 0; transform: translateY(8px); transition: opacity 0.35s ease, transform 0.35s ease; }
 @keyframes toast-masuk { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.network-status {
+  position: fixed; top: 16px; left: 50%; z-index: 120;
+  width: min(560px, calc(100vw - 32px)); padding: 12px 16px;
+  border: 1px solid var(--bahaya-garis); border-radius: 10px;
+  background: var(--bahaya-bg); color: var(--bahaya);
+  box-shadow: var(--bayangan-lg); font-size: 0.88rem; font-weight: 600;
+  line-height: 1.45; text-align: center; transform: translateX(-50%);
+}
+.network-status[hidden] { display: none; }
+.network-status[data-state="recovered"], .network-status[data-state="success"] { border-color: var(--sukses-garis); background: var(--sukses-bg); color: var(--sukses); }
+.network-status[data-state="sending"] { border-color: var(--warna-garis); background: var(--warna-panel); color: var(--warna-teks); }
 
 /* ── Modal (dialog) ────────────────────────────────────────── */
 dialog.modal { border: 0; border-radius: var(--radius-md); padding: 0; box-shadow: var(--bayangan-lg); width: min(560px, calc(100vw - 40px)); }

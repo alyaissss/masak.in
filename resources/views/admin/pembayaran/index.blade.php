@@ -52,7 +52,7 @@
                                 <span class="redup kecil">Chef {{ $p->kelas->chef->nama }}</span>
                             </td>
                             <td>{{ $p->jumlahRp() }}</td>
-                            <td class="redup">{{ ucfirst($p->metode) }}</td>
+                            <td class="redup">{{ $p->metodeLabel() }}</td>
                             <td><code>{{ $p->no_referensi ?? '—' }}</code></td>
                             <td>
                                 <button type="button" class="btn btn-sekunder btn-sm" data-modal-open="modal-bukti-{{ $p->id }}" data-testid="lihat-bukti-button-{{ $p->id }}">
@@ -100,7 +100,7 @@
             <div class="modal-isi">
                 <x-nota-pembayaran :pembayaran="$p" :nama-peserta="$p->learner->nama" />
                 <section class="nota-bukti-asli">
-                    <h3>Bukti Transfer Asli</h3>
+                    <h3>Bukti Transfer</h3>
                     @if ($p->bukti)
                         @if (str_ends_with(strtolower($p->bukti), '.pdf'))
                             <iframe src="{{ asset('storage/' . $p->bukti) }}" title="Bukti transfer" style="height: 420px;"></iframe>

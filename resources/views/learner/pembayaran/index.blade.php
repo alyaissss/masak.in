@@ -35,7 +35,7 @@
                                 <span class="redup kecil">Chef {{ $p->kelas->chef->nama }}</span>
                             </td>
                             <td>{{ $p->jumlahRp() }}</td>
-                            <td class="redup">{{ ucfirst($p->metode) }}</td>
+                            <td class="redup">{{ $p->metodeLabel() }}</td>
                             <td><code>{{ $p->no_referensi ?? '—' }}</code></td>
                             <td>
                                 <button type="button" class="btn btn-sekunder btn-sm" data-modal-open="modal-bukti-saya-{{ $p->id }}" data-testid="lihat-bukti-saya-button-{{ $p->id }}">
@@ -76,7 +76,11 @@
                 <section class="nota-bukti-asli">
                     <h3>Bukti Transfer Pengirim</h3>
                     @if ($p->bukti)
-                        <img src="{{ asset('storage/' . $p->bukti) }}" alt="Bukti transfer" data-testid="img-bukti-saya-{{ $p->id }}">
+                        @if (str_ends_with(strtolower($p->bukti), '.pdf'))
+                            <iframe src="{{ asset('storage/' . $p->bukti) }}" title="Bukti transfer" style="height: 420px;"></iframe>
+                        @else
+                            <img src="{{ asset('storage/' . $p->bukti) }}" alt="Bukti transfer" data-testid="img-bukti-saya-{{ $p->id }}">
+                        @endif
                     @else
                         <p class="redup kecil">Bukti transfer belum diunggah.</p>
                     @endif

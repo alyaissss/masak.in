@@ -43,6 +43,7 @@
     };
 @endphp
 
+<div class="network-status" data-network-status role="status" aria-live="polite" hidden></div>
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
 <div class="app-shell">
     <aside class="sidebar" data-testid="sidebar">
