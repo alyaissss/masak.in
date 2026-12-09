@@ -16,7 +16,7 @@
                 <span class="badge badge-menunggu" data-testid="badge-status-menunggu">Menunggu Verifikasi</span>
             </div>
             <form method="POST" action="{{ route('kelas.daftar.simpan', $kelas) }}" enctype="multipart/form-data"
-                  class="kartu-isi form-grid" data-confirm="Kirim bukti pembayaran untuk kelas {{ $kelas->nama_kelas }} sebesar {{ $kelas->hargaRp() }}? Pastikan metode dan bukti transfer sudah benar." data-testid="form-pembayaran">
+                  class="kartu-isi form-grid" data-confirm="Kirim bukti pembayaran untuk kelas {{ $kelas->nama_kelas }} sebesar {{ $kelas->hargaRp() }}? Pastikan metode dan bukti transfer sudah benar." data-network-submit data-testid="form-pembayaran">
                 @csrf
 
                 <div class="field">
@@ -43,8 +43,12 @@
                         <x-ikon nama="berkas" />
                         <span class="utama">Unggah bukti transfer</span>
                         <span class="redup">JPG / PNG / PDF · maksimal 2 MB</span>
-                        <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf" required>
+                        <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf" required data-payment-proof-input>
                     </label>
+                    <div class="payment-proof-preview" data-payment-proof-preview hidden role="status" aria-live="polite">
+                        <img alt="Pratinjau bukti transfer" data-payment-proof-image hidden>
+                        <span data-payment-proof-name></span>
+                    </div>
                     @error('bukti') <span class="galat">{{ $message }}</span> @enderror
                 </div>
 

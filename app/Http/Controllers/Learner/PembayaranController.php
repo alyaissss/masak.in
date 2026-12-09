@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learner;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\Pembayaran;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,8 +17,8 @@ class PembayaranController extends Controller
 {
     private const METODE = [
         'bca' => 'Transfer Bank BCA',
+        'bri' => 'Transfer Bank BRI',
         'mandiri' => 'Transfer Bank Mandiri',
-        'qris' => 'QRIS',
     ];
 
     public static function daftarMetode(): array
@@ -48,12 +49,20 @@ class PembayaranController extends Controller
         return view('learner.pembayaran.form', ['kelas' => $kelas->load('chef', 'jadwal'), 'metode' => self::METODE]);
     }
 
-    public function store(Request $request, Kelas $kelas): RedirectResponse
+    public function store(Request $request, Kelas $kelas): RedirectResponse|JsonResponse
     {
         abort_unless($kelas->status === Kelas::STATUS_TERSEDIA, 404, 'Kelas tidak tersedia.');
 
         $sudah = Pembayaran::where('learner_id', Auth::id())->where('kelas_id', $kelas->id)->exists();
         if ($sudah) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'redirect' => route('learner.pembayaran.index'),
+                    'message' => 'Anda sudah mendaftar pada kelas ini.',
+                    'state' => 'error',
+                ]);
+            }
+
             return redirect()->route('learner.pembayaran.index')->with('galat', 'Anda sudah mendaftar pada kelas ini.');
         }
 
@@ -64,7 +73,7 @@ class PembayaranController extends Controller
             'bukti' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         ], [
             'metode.required' => 'Metode pembayaran wajib dipilih.',
-            'no_referensi.required' => 'Nomor referensi / nama pengirim wajib diisi.',
+            'no_referensi.required' => 'Nama pengirim wajib diisi.',
             'bukti.required' => 'Bukti transfer wajib diunggah.',
             'bukti.mimes' => 'Bukti transfer harus berupa berkas JPG, PNG, atau PDF.',
             'bukti.max' => 'Ukuran bukti transfer maksimal 2 MB.',
@@ -80,7 +89,16 @@ class PembayaranController extends Controller
             'status' => Pembayaran::STATUS_MENUNGGU,
         ]);
 
+        $pesanSukses = 'Bukti pembayaran berhasil dikirim. Ruang belajar terbuka setelah admin mengonfirmasi pembayaran Anda.';
+        if ($request->expectsJson()) {
+            return response()->json([
+                'redirect' => route('learner.pembayaran.index'),
+                'message' => $pesanSukses,
+                'state' => 'success',
+            ]);
+        }
+
         return redirect()->route('learner.pembayaran.index')
-            ->with('sukses', 'Pembayaran terkirim. Ruang belajar terbuka setelah admin mengonfirmasi pembayaran Anda.');
+            ->with('sukses', $pesanSukses);
     }
 }

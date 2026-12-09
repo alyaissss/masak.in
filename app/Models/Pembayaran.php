@@ -62,8 +62,8 @@ class Pembayaran extends Model
     {
         return match ($this->metode) {
             'bca' => 'Transfer Bank BCA',
+            'bri' => 'Transfer Bank BRI',
             'mandiri' => 'Transfer Bank Mandiri',
-            'qris' => 'QRIS',
             default => ucfirst($this->metode),
         };
     }
