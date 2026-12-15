@@ -528,6 +528,7 @@ dialog.modal-konfirmasi #pesan-konfirmasi { color: var(--warna-teks-redup); line
 .login-kotak .judul { font-family: var(--font-judul); font-size: 1.9rem; font-weight: 700; }
 .password-input-wrap { position: relative; }
 .password-input-wrap .input { padding-right: 54px; }
+.password-input-wrap .input::-ms-reveal { display: none; }
 .password-toggle {
   position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
   display: grid; place-items: center; width: 38px; height: 38px;
