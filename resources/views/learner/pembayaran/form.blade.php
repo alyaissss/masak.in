@@ -55,7 +55,7 @@
                 <button type="submit" class="btn btn-utama btn-penuh" data-testid="kirim-pembayaran-button">
                     <x-ikon nama="berkas" /> Kirim Bukti Pembayaran
                 </button>
-                <p class="bantuan teks-tengah">Tombol &ldquo;Masuk Kelas&rdquo; akan terbuka setelah pembayaran dikonfirmasi berhasil oleh admin (FR-42).</p>
+                <p class="bantuan teks-tengah">Tombol &ldquo;Masuk Kelas&rdquo; akan terbuka setelah pembayaran dikonfirmasi berhasil oleh admin.</p>
             </form>
         </div>
 
